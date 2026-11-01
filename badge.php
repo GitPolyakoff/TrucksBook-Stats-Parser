@@ -149,7 +149,7 @@ if (preg_match_all('/<article[^>]*>(.*?)<\/article>/is', $profileHtml, $articles
 }
 
 $awards = [];
-if (preg_match_all('/<div class="p-3 profile-info-item d-flex gap-2 align-items-center">(.*?)<\/span>\s*<\/div>/is', $profileHtml, $awardItems)) {
+if (preg_match_all('/<div class="p-3 profile-info-item d-flex gap-\d align-items-center">(.*?)(?=<div class="p-3 profile-info-item|<div class="card-footer)/is', $profileHtml, $awardItems)) {
     foreach ($awardItems[1] as $itemHtml) {
         $gameIcon = '';
         if (preg_match('/<img[^>]*src=["\']([^"\']+)["\']/is', $itemHtml, $imgM)) {
@@ -157,13 +157,14 @@ if (preg_match_all('/<div class="p-3 profile-info-item d-flex gap-2 align-items-
         }
 
         $title = '';
-        if (preg_match('/<span class="flex-grow-1">\s*<span>(.*?)<\/span>/is', $itemHtml, $titleM)) {
-            $title = trim(strip_tags($titleM[1]));
+        if (preg_match('/<div class="flex-grow-1">\s*<span>(.*?)<\/span>/is', $itemHtml, $titleM)) {
+            $title = preg_replace('/\s+/', ' ', trim(strip_tags($titleM[1])));
         }
 
         $desc = '';
-        if (preg_match('/<span class="text-muted">(.*?)<\/span>/is', $itemHtml, $descM)) {
-            $desc = trim(strip_tags($descM[1]));
+        if (preg_match('/text-body-secondary[^>]*>(.*?)<\/div>/is', $itemHtml, $descM)) {
+            $rawDesc = str_replace(['&bull;', '&amp;bull;'], '•', $descM[1]);
+            $desc = preg_replace('/\s+/', ' ', trim(strip_tags($rawDesc)));
         }
 
         $color = 'none';
