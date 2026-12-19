@@ -34,9 +34,13 @@ The transparent 800 × 200 banner displays your avatar, name, flag, country, ID,
 
 ### Embed your banner
 
+**Markdown**
+
 ```markdown
-[![My TrucksBook stats](https://thurstan.p-host.in/trucksbook/banner.php?id=567363)](https://trucksbook.eu/profile/567363)
+![My TrucksBook stats](https://thurstan.p-host.in/trucksbook/banner.php?id=567363)
 ```
+
+**BBCode**
 
 ```bbcode
 [img]https://thurstan.p-host.in/trucksbook/banner.php?id=567363[/img]
@@ -125,7 +129,16 @@ For compatibility, top-level `lifetime_stats` and `frequent_deliveries` mirror t
 
 A failed or unrecognized statistics tab returns `null` for that section. A reported zero stays zero. Missing text can be empty, and lists can be empty. Treat user-provided strings as plain text. Cache responses in your application and avoid frequent polling.
 
-Errors return JSON such as `{"error":"Expected a positive numeric id"}`. HTTP 400 indicates invalid parameters, 404 an upstream page returning 404, 502 an unavailable or unrecognized main page or missing banner stats, and 500 an unreadable banner font. Public HTML and labels can change.
+Errors return JSON such as `{"error":"Expected a positive numeric id"}`.
+
+| HTTP status | Meaning |
+| --- | --- |
+| `400 Bad Request` | The ID is missing or invalid, or the requested `type` or `include` option is unsupported. |
+| `404 Not Found` | TrucksBook returned a 404 for the requested driver or company page. |
+| `500 Internal Server Error` | The banner generator could not load `font.ttf`. |
+| `502 Bad Gateway` | The script could not fetch or parse the main TrucksBook page, or the ETS2 stats needed for the banner were unavailable. |
+
+Changes to public TrucksBook pages or labels can affect data extraction.
 
 ## Self-hosting
 
