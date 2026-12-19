@@ -1,141 +1,154 @@
 # TrucksBook Unofficial API & Banner Generator
 
-A zero-database PHP script that serves as both a dynamic banner generator and an unofficial JSON API for [TrucksBook](https://trucksbook.eu/) profiles. Banners are perfect for showing off your current trucking progress on forum signatures, personal websites, or VTC pages without ever needing to update them manually. The script parses live ETS2 lifetime stats, frequent deliveries, company details, awards, and news feeds directly from the frontend.
+A database-free PHP project that generates dynamic PNG banners and serves an unofficial JSON API for [TrucksBook](https://trucksbook.eu/) drivers and companies. Show your latest ETS2 progress in a forum signature, on a personal website or on a VTC page without updating the image by hand.
 
-## How it works & Why this exists
-Since [TrucksBook](https://trucksbook.eu/) keeps its API completely closed to third-party developers, this script acts like a regular web browser when you request a banner or JSON data. It silently visits a public profile page, downloads the raw HTML code, and uses regular expressions to extract real-time stats. After pulling the data, it either draws those stats onto a sleek PNG image on the fly or packages them neatly into a JSON response for your own apps.
+## How it works & why this exists
 
-## 🖼️ Banner Usage
+Since [TrucksBook](https://trucksbook.eu/) does not offer a public API for third-party developers, this project reads the same pages you can view in a browser without signing in.
 
-You don't need to host it yourself. You can just use my public generator for forums and websites. 
+When you request a banner or JSON data, the PHP script uses cURL to fetch the public driver or company page and the relevant statistics tabs. It parses the HTML with DOM and XPath to extract ETS2 and ATS stats, frequent deliveries, company details, awards and timeline events.
 
-Copy the URL below and replace `YOUR_ID_HERE` with your actual TrucksBook profile ID:
+For banner requests, PHP uses GD to draw a PNG with the driver's profile and lifetime ETS2 stats. For API requests, it returns the extracted data as JSON for use in websites, bots and other apps.
+
+## Banner Usage
+
+You can use my public generator without hosting anything yourself. Replace `YOUR_ID_HERE` with the number at the end of your TrucksBook profile URL.
 
 ```text
-https://thurstan.p-host.in/badge.php?id=YOUR_ID_HERE
+https://thurstan.p-host.in/trucksbook/banner.php?id=YOUR_ID_HERE
 ```
 
 ### Banner Example
-For [profile ID `567363`](https://trucksbook.eu/profile/567363), the URL looks like this:
-`https://thurstan.p-host.in/badge.php?id=567363`
 
-**Result:**  
-![TrucksBook Banner Example](https://thurstan.p-host.in/badge.php?id=567363)
+For [profile ID `567363`](https://trucksbook.eu/profile/567363), use [this banner URL](https://thurstan.p-host.in/trucksbook/banner.php?id=567363).
 
-**How it looks embedded on an external website/forum:**  
-<img width="779" height="393" alt="image" src="https://github.com/user-attachments/assets/1c11b244-41c1-49dd-8863-0050b46cc3d9" />
+**Result**
+
+![TrucksBook Banner Example](https://thurstan.p-host.in/trucksbook/banner.php?id=567363)
+
+The transparent 800 × 200 banner displays your avatar, name, flag, country, ID, lifetime ETS2 distance and delivery count. It works best on a dark background.
+
+**Example on a forum**
+
+<img width="779" height="393" alt="TrucksBook banner embedded in a forum signature" src="https://github.com/user-attachments/assets/1c11b244-41c1-49dd-8863-0050b46cc3d9" />
+
+### Embed your banner
+
+```markdown
+[![My TrucksBook stats](https://thurstan.p-host.in/trucksbook/banner.php?id=567363)](https://trucksbook.eu/profile/567363)
+```
+
+```bbcode
+[img]https://thurstan.p-host.in/trucksbook/banner.php?id=567363[/img]
+```
 
 ---
 
-## 💻 Unofficial JSON API Usage
+## Quick links
 
-You can use this script as a REST-like API to fetch profile data for your own projects, Discord bots, or websites. Simply add the `&format=json` parameter to the URL.
+Use the numeric ID from the relevant [driver](https://trucksbook.eu/profile/5) or [company](https://trucksbook.eu/company/11) page.
 
-**Endpoint:**
-```text
-https://thurstan.p-host.in/badge.php?id=YOUR_ID_HERE&format=json
-```
+| Request | Example |
+| --- | --- |
+| ETS2 lifetime banner | [banner.php?id=567363](https://thurstan.p-host.in/trucksbook/banner.php?id=567363) |
+| Driver JSON | [api.php?id=5](https://thurstan.p-host.in/trucksbook/api.php?id=5) |
+| Driver with monthly stats and owned DLCs | [api.php?type=profile&id=5&include=monthly,dlcs](https://thurstan.p-host.in/trucksbook/api.php?type=profile&id=5&include=monthly,dlcs) |
+| Company JSON | [api.php?type=company&id=11](https://thurstan.p-host.in/trucksbook/api.php?type=company&id=11) |
+| Company with monthly stats | [api.php?type=company&id=11&include=monthly](https://thurstan.p-host.in/trucksbook/api.php?type=company&id=11&include=monthly) |
 
-### Available Data in JSON
-When requested, the API returns a structured JSON object. 
+## JSON API
 
-**JSON Response Structure:**
-```json
-{
-  "user": {
-    "id": "123456",
-    "username": "DriverName",
-    "country": "CountryName",
-    "avatar_url": "https://trucksbook.eu/data/...",
-    "flag_url": "https://trucksbook.eu/data/...",
-    "company": "Company Name or Loner",
-    "followers": 15,
-    "following": 5,
-    "is_premium": true
-  },
-  "lifetime_stats": {
-    "distance_km": 150000,
-    "deliveries": 320
-  },
-  "frequent_deliveries": {
-    "job_type": "Standard cargo",
-    "from": {
-      "city": "Departure City",
-      "flag_url": "https://trucksbook.eu/data/..."
-    },
-    "to": {
-      "city": "Destination City",
-      "flag_url": "https://trucksbook.eu/data/..."
-    },
-    "sender_company_image": "https://trucksbook.eu/data/...",
-    "receiver_company_image": "https://trucksbook.eu/data/...",
-    "cargo": "Cargo Name",
-    "parking_problems": "Easy parking",
-    "truck": {
-      "model": "Truck Model",
-      "brand_image": "https://trucksbook.eu/components/..."
-    }
-  },
-  "awards": [
-    {
-      "title": "Award Title",
-      "description": "Award description text.",
-      "game_icon": "https://trucksbook.eu/data/...",
-      "trophy_color": "gold"
-    }
-  ],
-  "news_feed": [
-    {
-      "event": "Company joined",
-      "date": "2026-01-01T12:00:00+02:00",
-      "company_name": "Company Name",
-      "status_change": "Dismissed / Left"
-    }
-  ]
+Use GET with a positive decimal `id` (1–19 digits, no leading zeros). The optional `type` is `profile` by default or `company`. Use `include=monthly` for the current month, `include=dlcs` for driver DLCs, or combine both with a comma. Optional sections require extra requests to TrucksBook.
+
+```js
+async function getTrucksBook(type, id) {
+  const params = new URLSearchParams({ type, id, include: "monthly" });
+  const response = await fetch("https://thurstan.p-host.in/trucksbook/api.php?" + params);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error);
+  return data;
+}
+
+const driver = await getTrucksBook("profile", 5);
+console.log(driver.user.username, driver.games.ets2.lifetime?.distance_km);
+if (driver.user.company_id) {
+  const company = await getTrucksBook("company", driver.user.company_id);
+  console.log(company.company.name, company.management);
 }
 ```
 
-### Data Dictionary
+### Shared fields
 
-| Object / Key | Type | Description |
-| :--- | :--- | :--- |
-| **`user`** | `Object` | Basic profile information. |
-| - `id` | `String` | The unique TrucksBook profile ID. |
-| - `username` | `String` | Display name of the driver. |
-| - `country` | `String` | The driver's country name. |
-| - `avatar_url` | `String` | URL to the user's profile picture. |
-| - `flag_url` | `String` | URL to the country flag image. |
-| - `company` | `String` | Current company name, role, or "Loner". |
-| - `followers` / `following` | `Integer` | Social statistics. |
-| - `is_premium` | `Boolean` | Returns `true` if the user has an active premium subscription. |
-| **`lifetime_stats`** | `Object` | Overall ETS2 statistics. |
-| - `distance_km` | `Integer` | Total distance driven (numeric value only). |
-| - `deliveries` | `Integer` | Total completed deliveries. |
-| **`frequent_deliveries`**| `Object` | Data from the "Most frequent deliveries" tab. |
-| - `job_type` | `String` | Type of the most frequent job (e.g., Standard cargo). |
-| - `from` / `to` | `Object` | Contains city name (`String`) and country flag URL (`String`). |
-| - `sender_company_image` | `String` | URL to the sender company logo. |
-| - `receiver_company_image`| `String` | URL to the receiver company logo. |
-| - `cargo` | `String` | Most frequently transported cargo. |
-| - `parking_problems` | `String` | Parking difficulty preference. |
-| - `truck` | `Object` | Contains truck model name (`String`) and brand logo URL (`String`). |
-| **`awards`** | `Array` | List of earned trophies (Objects). Contains `title`, `description`, `game_icon`, and `trophy_color` (e.g., gold, silver, bronze). |
-| **`news_feed`** | `Array` | Timeline of recent events (Objects). Contains the `event` type, ISO `date`, `company_name`, and `status_change`. |
+Both responses contain `games.ets2`, `games.ats` and an `awards` array. Example excerpt with illustrative numbers:
 
-**JSON Response Example:**  
-<img width="649" height="877" alt="image" src="https://github.com/user-attachments/assets/13c3423d-29b4-405b-bcb0-d26545e1b271" />
+```json
+{
+  "games": {
+    "ets2": {
+      "lifetime": { "distance_km": 319227, "deliveries": 690 },
+      "monthly": { "distance_km": 1200, "deliveries": 3 }
+    },
+    "ats": {
+      "lifetime": { "distance_mi": 850, "deliveries": 2 },
+      "monthly": { "distance_mi": 0, "deliveries": 0 }
+    }
+  }
+}
+```
 
----
+Distances and delivery counts are integers for the default truck overview. The distance key follows the displayed unit. Each visible award includes `title`, `description`, `game_icon` and `trophy_color`. Lists reflect the public page and may show only part of the history.
 
-## Self-Hosting
+### Driver response
 
-Want to run it on your own server? It's easy:
-1. Upload `badge.php` and the `font.ttf` file to any web server that supports PHP.
-2. Make sure the **cURL** and **GD** PHP extensions are enabled.
-3. That's it! No database or complex config is needed.
+| Field | Contents |
+| --- | --- |
+| `user` | String `id`, `profile_url`, `username`, `country`, `flag_url`, `avatar_url`, `background_url`, plain-text `description`, `followers`, `following`, `badges`, and `is_premium` based on the visible Premium icon. |
+| `user.created_at` | ISO timestamp if the account creation event is visible. |
+| `user.company` | Original display label, including the role or “Loner”. Separate fields `company_id`, `company_name` and `company_role` are null when unavailable. |
+| `limits` | Displayed `period` and `items` with `game`, `current`, `target`, `unit`, `progress` and `categories`. |
+| `news_feed[]` | `event`, `date`, `company_name`, `company_id`, `status_change`, `status_changed_at` and `until` when shown. |
+| `games.<game>.frequent_deliveries` | `job_type`, `cargo`, `parking_problems`, `from` and `to` (city, country, flag_url), `sender_company`, `receiver_company`, `sender_company_image`, `receiver_company_image`, and `truck` (model, brand_image). |
+| `games.<game>.owned_dlcs[]` | With `include=dlcs`, each checked DLC has `name`, `steam_url` and `image_url`. |
+
+For compatibility, top-level `lifetime_stats` and `frequent_deliveries` mirror the ETS2 values.
+
+### Company response
+
+| Field | Contents |
+| --- | --- |
+| `company` | String `id`, `url`, `name`, `tag`, `country`, `flag_url`, `logo_url`, `created_on` (YYYY-MM-DD), `followers` and plain-text `description`. |
+| `company.has_application_form` | Whether an application button is visible. Applying may require login. |
+| `management[]` | Public managers with `id`, `username`, `role`, `country`, `flag_url`, `avatar_url` and `is_premium`. This list covers management only. |
+| `rules` | `active_modes` by game, `limits` as displayed for all games or individual games, and `notes`. |
+
+### Missing data and errors
+
+A failed or unrecognized statistics tab returns `null` for that section. A reported zero stays zero. Missing text can be empty, and lists can be empty. Treat user-provided strings as plain text. Cache responses in your application and avoid frequent polling.
+
+Errors return JSON such as `{"error":"Expected a positive numeric id"}`. HTTP 400 indicates invalid parameters, 404 an upstream page returning 404, 502 an unavailable or unrecognized main page or missing banner stats, and 500 an unreadable banner font. Public HTML and labels can change.
+
+## Self-hosting
+
+Use PHP 8.2+ with cURL (multi), DOM/libxml and JSON. Banners also require GD with PNG and FreeType support, mbstring and the included font. Enable outbound HTTPS to `trucksbook.eu` and configure a current CA trust store for cURL.
+
+Upload the entire `trucksbook/` folder to your web root. Keep the folder name and structure intact so that the endpoints are available under `/trucksbook/`.
+
+| Files inside `trucksbook/` | Purpose |
+| --- | --- |
+| `api.php` | JSON requests and optional tabs |
+| `banner.php`, `font.ttf` | PNG rendering |
+| `badge.php` | Compatibility entry point |
+| `http.php`, `html.php` | HTTP requests, validation and shared HTML parsing |
+| `profile.php`, `company.php` | Driver and company parsers |
+
+Both banner entry points accept `format=json`. Append `&debug=1` to a PNG request to inspect the raw ETS2 overview as plain text.
+
+### Local preview
+
+Run `php -S 127.0.0.1:8080` from the repository root and open [the driver API](http://127.0.0.1:8080/trucksbook/api.php?id=5), [the company API](http://127.0.0.1:8080/trucksbook/api.php?type=company&id=11) or [the banner](http://127.0.0.1:8080/trucksbook/banner.php?id=567363). On Windows, use an ASCII-only project path if FreeType cannot open the font.
 
 ---
 
 <p align="center">
-  <sub><em><strong>Disclaimer:</strong> This project is completely unofficial and is not affiliated with, endorsed by, or connected to TrucksBook. The script only makes basic, read-only HTTP requests to public profile pages, mimicking normal web browser behavior, and causes absolutely no harm or heavy load to TrucksBook servers.</em></sub>
+  <sub><em><strong>Disclaimer:</strong> This project is unofficial and is not affiliated with, endorsed by, or connected to TrucksBook. It makes read-only HTTP requests to public driver and company pages and their statistics tabs. Please cache responses and avoid excessive requests.</em></sub>
 </p>
