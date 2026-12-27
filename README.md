@@ -1,6 +1,12 @@
 # TrucksBook Unofficial API & Banner Generator
 
-A database-free PHP project that generates dynamic PNG banners and serves an unofficial JSON API for [TrucksBook](https://trucksbook.eu/) drivers and companies. Show your latest ETS2 progress in a forum signature, on a personal website or on a VTC page without updating the image by hand.
+## THIS PROJECT IS NO LONGER MAINTAINED
+
+> The public API and banner generator have been shut down. Existing links to the hosted service no longer work.
+>
+> You can still [host your own copy](#self-hosting) or fork the project to continue development.
+
+This PHP project provides a JSON API for [TrucksBook](https://trucksbook.eu/) driver and company statistics and generates PNG banners for driver profiles. It requires no database.
 
 ## How it works & why this exists
 
@@ -10,64 +16,32 @@ When you request a banner or JSON data, the PHP script uses cURL to fetch the pu
 
 For banner requests, PHP uses GD to draw a PNG with the driver's profile and lifetime ETS2 stats. For API requests, it returns the extracted data as JSON for use in websites, bots and other apps.
 
-## Banner Usage
-
-You can use my public generator without hosting anything yourself. Replace `YOUR_ID_HERE` with the number at the end of your TrucksBook profile URL.
-
-```text
-https://thurstan.p-host.in/trucksbook/banner.php?id=YOUR_ID_HERE
-```
-
-### Banner Example
-
-For [profile ID `567363`](https://trucksbook.eu/profile/567363), use [this banner URL](https://thurstan.p-host.in/trucksbook/banner.php?id=567363).
-
-**Result**
-
-![TrucksBook Banner Example](https://thurstan.p-host.in/trucksbook/banner.php?id=567363)
-
-The transparent 800 × 200 banner displays your avatar, name, flag, country, ID, lifetime ETS2 distance and delivery count. It works best on a dark background.
-
 **Example on a forum**
 
 <img width="779" height="393" alt="TrucksBook banner embedded in a forum signature" src="https://github.com/user-attachments/assets/1c11b244-41c1-49dd-8863-0050b46cc3d9" />
 
-### Embed your banner
+## Self-hosted examples
 
-**Markdown**
+These paths assume you installed the scripts under `/trucksbook/` on your own server. Use the numeric ID from a [driver](https://trucksbook.eu/profile/5) or [company](https://trucksbook.eu/company/11) page.
 
-```markdown
-![My TrucksBook stats](https://thurstan.p-host.in/trucksbook/banner.php?id=567363)
-```
-
-**BBCode**
-
-```bbcode
-[img]https://thurstan.p-host.in/trucksbook/banner.php?id=567363[/img]
-```
-
----
-
-## Quick links
-
-Use the numeric ID from the relevant [driver](https://trucksbook.eu/profile/5) or [company](https://trucksbook.eu/company/11) page.
-
-| Request | Example |
+| Request | Path |
 | --- | --- |
-| ETS2 lifetime banner | [banner.php?id=567363](https://thurstan.p-host.in/trucksbook/banner.php?id=567363) |
-| Driver JSON | [api.php?id=5](https://thurstan.p-host.in/trucksbook/api.php?id=5) |
-| Driver with monthly stats and owned DLCs | [api.php?type=profile&id=5&include=monthly,dlcs](https://thurstan.p-host.in/trucksbook/api.php?type=profile&id=5&include=monthly,dlcs) |
-| Company JSON | [api.php?type=company&id=11](https://thurstan.p-host.in/trucksbook/api.php?type=company&id=11) |
-| Company with monthly stats | [api.php?type=company&id=11&include=monthly](https://thurstan.p-host.in/trucksbook/api.php?type=company&id=11&include=monthly) |
+| ETS2 lifetime banner | `/trucksbook/banner.php?id=567363` |
+| Driver JSON | `/trucksbook/api.php?id=5` |
+| Driver with monthly stats and owned DLCs | `/trucksbook/api.php?type=profile&id=5&include=monthly,dlcs` |
+| Company JSON | `/trucksbook/api.php?type=company&id=11` |
+| Company with monthly stats | `/trucksbook/api.php?type=company&id=11&include=monthly` |
 
 ## JSON API
 
 Use GET with a positive decimal `id` (1–19 digits, no leading zeros). The optional `type` is `profile` by default or `company`. Use `include=monthly` for the current month, `include=dlcs` for driver DLCs, or combine both with a comma. Optional sections require extra requests to TrucksBook.
 
+This example runs on a web page served from the same domain as your API.
+
 ```js
 async function getTrucksBook(type, id) {
   const params = new URLSearchParams({ type, id, include: "monthly" });
-  const response = await fetch("https://thurstan.p-host.in/trucksbook/api.php?" + params);
+  const response = await fetch("/trucksbook/api.php?" + params);
   const data = await response.json();
   if (!response.ok) throw new Error(data.error);
   return data;
@@ -84,6 +58,8 @@ if (driver.user.company_id) {
 ### Shared fields
 
 Both responses contain `games.ets2`, `games.ats` and an `awards` array. Example excerpt with illustrative numbers:
+
+This example runs on a web page served from the same domain as your API.
 
 ```json
 {
@@ -158,7 +134,7 @@ Both banner entry points accept `format=json`. Append `&debug=1` to a PNG reques
 
 ### Local preview
 
-Run `php -S 127.0.0.1:8080` from the repository root and open [the driver API](http://127.0.0.1:8080/trucksbook/api.php?id=5), [the company API](http://127.0.0.1:8080/trucksbook/api.php?type=company&id=11) or [the banner](http://127.0.0.1:8080/trucksbook/banner.php?id=567363). On Windows, use an ASCII-only project path if FreeType cannot open the font.
+Run `php -S 127.0.0.1:8080` from the repository root. Append any path from [Self-hosted examples](#self-hosted-examples) to `http://127.0.0.1:8080` and open it in your browser. On Windows, use an ASCII-only project path if FreeType cannot open the font.
 
 ---
 
